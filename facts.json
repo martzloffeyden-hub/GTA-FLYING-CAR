@@ -1,0 +1,125 @@
+{
+  "name": "Flying Car V",
+  "repo": "GTA-FLYING-CAR",
+  "assembly": "VoitureVolante",
+  "category": "driving",
+  "tagline": "Any land vehicle becomes an eVTOL, sized from its real mass and dimensions",
+  "summary": "Press a key at the wheel of a stopped car and four ducted coaxial pods unfold from the body. You climb, hover and fly it with an assisted flight law that holds position and altitude when you let go, or switch to a manual law with no protection. The kit is sized for each vehicle, so a 1.5 t sedan becomes a ~3.4 t craft with about 6 minutes of hover on a real battery model.",
+  "highlights": [
+    "Kit sized per vehicle from handling mass and model size: 4 ducted coaxial pods, Li-ion pack, motors, ballistic parachute",
+    "Assisted law: speed commands, position and altitude hold, automatic flare, 40 deg tilt, no vortex ring state",
+    "Manual law: direct attitude and collective, no protection, vortex ring state active",
+    "Real-physics 6-DOF model in src/AeroRules.cs: ISA density, ground effect, wind and turbulence, battery sag and heat",
+    "Fault tolerance: one motor out keeps flying, a lost pod forces the ballistic parachute (automatic)",
+    "Fast DC charging at gas station pumps, paid per kWh, plus cockpit alerts, traffic and airspace advisories"
+  ],
+  "how_it_works": "VoitureVolanteScript runs every frame. Sizing.Size iterates a mass spiral (mass, rotor power, motor mass, battery mass) until it converges and returns a KitSpec with mass, inertia, pack and drag data. Each frame the script reads the vehicle velocity, runs Airframe.Step in 20 ms sub-steps (atmosphere, four rotors with momentum theory, ground effect and vortex ring state, battery, fault-tolerant thrust mixer, body drag and lift, wind plus Gauss-Markov turbulence, FlightComputer with an SO(3) attitude loop) and writes back Vehicle.Velocity and WorldRotationVelocity. The game keeps gravity, collisions and wheel contact; its own drag is cancelled by comparing the velocity the mod imposed with the velocity read back, and real impacts are detected when the residual exceeds 1 m/s. Height above ground or water comes from one raycast per frame in round robin.",
+  "controls": [
+    { "keys": "Ctrl+Alt+V", "action": "Unfold the kit (at the wheel, stopped) or fold it back (on the ground)" },
+    { "keys": "Shift", "action": "Climb; first press arms the rotors and takes off" },
+    { "keys": "Ctrl", "action": "Descend" },
+    { "keys": "Accelerator / Brake", "action": "Forward / backward flight" },
+    { "keys": "A / D (steering)", "action": "Turn (bank in the manual law)" },
+    { "keys": "Ctrl+Alt+F", "action": "Switch between ASSISTED and MANUAL flight law" },
+    { "keys": "Ctrl+Alt+X", "action": "Fire the ballistic parachute (in flight)" },
+    { "keys": "Gamepad L3+R3", "action": "Unfold / fold the kit" },
+    { "keys": "Gamepad L3+RB (R1)", "action": "Switch flight law" },
+    { "keys": "Gamepad L3+A (Cross)", "action": "Parachute" },
+    { "keys": "Gamepad left stick up / down", "action": "Climb (arms the rotors) / descend" },
+    { "keys": "Gamepad RT (R2) / LT (L2)", "action": "Forward / backward" }
+  ],
+  "requirements": [
+    { "name": "ScriptHookVDotNet 3", "version": "3.7.0 nightly (built against nightly.188)", "required": true }
+  ],
+  "config": [
+    { "section": "Keys", "key": "Kit", "default": "Control+Alt+V", "description": "Key that unfolds or folds the kit" },
+    { "section": "Keys", "key": "Mode", "default": "Control+Alt+F", "description": "Key that switches ASSISTED and MANUAL flight law" },
+    { "section": "Keys", "key": "Parachute", "default": "Control+Alt+X", "description": "Key that fires the ballistic parachute" },
+    { "section": "Keys", "key": "Climb", "default": "ShiftKey", "description": "Keyboard climb key" },
+    { "section": "Keys", "key": "Descend", "default": "ControlKey", "description": "Keyboard descend key" },
+    { "section": "Keys", "key": "InvertPadVertical", "default": "false", "description": "True if the gamepad left stick should climb when pulled towards you" },
+    { "section": "Keys", "key": "PadCombos", "default": "true", "description": "Enable the gamepad combos L3+R3, L3+RB and L3+A" },
+    { "section": "Flight", "key": "StartInManual", "default": "false", "description": "Start each kit in the MANUAL law instead of ASSISTED" },
+    { "section": "Flight", "key": "MaxSpeedKmh", "default": "130", "description": "Maximum speed in the ASSISTED law (before the power multiplier effect)" },
+    { "section": "Flight", "key": "MaxClimb", "default": "6", "description": "Maximum climb rate in m/s (ASSISTED)" },
+    { "section": "Flight", "key": "MaxDescent", "default": "15", "description": "Maximum descent rate in m/s (ASSISTED)" },
+    { "section": "Flight", "key": "MaxTiltAssisted", "default": "40", "description": "Maximum tilt in degrees in the ASSISTED law" },
+    { "section": "Flight", "key": "MaxTiltManual", "default": "35", "description": "Maximum attitude in degrees in the MANUAL law" },
+    { "section": "Flight", "key": "MaxYawRate", "default": "90", "description": "Maximum yaw rate in degrees per second in hover" },
+    { "section": "Flight", "key": "AutoParachute", "default": "true", "description": "Fire the parachute automatically on insufficient thrust, a lost pod or a flipped vehicle" },
+    { "section": "Technology", "key": "UnlimitedBattery", "default": "true", "description": "Battery always full and cold; false gives the real endurance of a few minutes" },
+    { "section": "Technology", "key": "PowerMultiplier", "default": "3", "description": "Cheat: motor power multiplier with no added mass (1 = real)" },
+    { "section": "Technology", "key": "CellWhKg", "default": "240", "description": "Cell energy density in Wh/kg" },
+    { "section": "Technology", "key": "BatteryShare", "default": "0.30", "description": "Battery share of take-off mass" },
+    { "section": "Technology", "key": "MotorKwPerKg", "default": "9", "description": "Motor and inverter peak power per kg" },
+    { "section": "Technology", "key": "ThrustToWeight", "default": "1.6", "description": "Maximum thrust over weight (margin for maneuvering and failures)" },
+    { "section": "Technology", "key": "RotorAreaPerFootprint", "default": "1.5", "description": "Rotor disc area over vehicle footprint area" },
+    { "section": "Technology", "key": "FigureOfMerit", "default": "0.70", "description": "Efficiency of a ducted coaxial rotor" },
+    { "section": "Technology", "key": "ParachuteDescent", "default": "7.5", "description": "Descent speed under the parachute in m/s" },
+    { "section": "Charging", "key": "ChargerKw", "default": "350", "description": "Maximum DC charger power in kW" },
+    { "section": "Charging", "key": "PricePerKwh", "default": "0.48", "description": "Price per kWh in dollars" },
+    { "section": "Display", "key": "Hud", "default": "true", "description": "Show the on-screen instruments" },
+    { "section": "Display", "key": "Rotors", "default": "true", "description": "Show visible rotor props on the pods" },
+    { "section": "Display", "key": "RotorModels", "default": "prop_air_propeller01,prop_ld_fan_01,prop_fan_01", "description": "Prop models tried in order for the visible rotors" },
+    { "section": "Display", "key": "NavigationLights", "default": "true", "description": "Navigation lights, strobes and landing light" },
+    { "section": "Display", "key": "Downwash", "default": "true", "description": "Dust and spray effect under the rotors" },
+    { "section": "Display", "key": "PadRumble", "default": "true", "description": "Gamepad vibration in flight" },
+    { "section": "World", "key": "DownwashPushesPeds", "default": "true", "description": "Rotor downwash knocks pedestrians over (NPCs only)" },
+    { "section": "World", "key": "PlayerShield", "default": "true", "description": "Player and car are fire, explosion and collision proof while flying (the car body stays deformable)" },
+    { "section": "World", "key": "KitIndestructible", "default": "true", "description": "Arms, rotors and motors take no damage; the car keeps normal GTA damage" }
+  ],
+  "bus": {
+    "publishes": [
+      { "key": "VoitureVolante.Airborne", "type": "bool", "meaning": "True while a kit is deployed and ready and the vehicle is in the air; published when the value changes" }
+    ],
+    "reads": []
+  },
+  "tests": {
+    "count": 33,
+    "bench": "tests/AeroTests.cs",
+    "what": "Kit sizing and mass closure for sedan, bus and motorcycle; ISA density; battery sag, discharge, heating; hover, wind hold, top speed, turn, climb, descent, take-off, flared landing and 200 m fast descent in a 6-DOF simulation; MANUAL attitude; single-motor failure, pod loss, parachute, vortex ring state, empty battery, ground effect, simulated endurance and the x3 power mode."
+  },
+  "stats": { "cs_lines": 2030, "source_files": 4 },
+  "status": {
+    "level": "field-tested",
+    "evidence": "Game log shows 15 script starts over 3 days (2026-11-23 to 2026-11-25), 34 kit sizing sheets on 8 vehicle models, 546 in-flight log lines, 52 landings, 3 parachute deployments, 402 alerts, 0 logged errors. No fast-charging event was logged."
+  },
+  "compat": { "legacy": "supported", "enhanced_compile": "fails: GTA.Input namespace and ControlAction (input API differs in Enhanced)", "enhanced_runtime": "untested" },
+  "player_safety": "While the player flies (and for 3 s after landing) the player is collision, fire and explosion proof and the car is fire and explosion proof; the car body stays deformable. The kit itself is unbreakable by default. Downwash only pushes NPC pedestrians.",
+  "limitations": [
+    "The physics bench uses a flat ground and a rigid body; game collisions, slopes and water are verified only by playing",
+    "Velocity is overwritten each frame, so impacts are detected through a 1 m/s residual threshold",
+    "Visible rotors need one of the configured stock prop models; otherwise they are invisible while the physics still works",
+    "Airspace, terrain and traffic messages use approximate coordinates and are advisory only",
+    "Charging only recognises stock gas pump props within 8 m of the stopped car",
+    "No Enhanced runtime support: the code uses GTA.Input.ControlAction, which does not compile against the Enhanced probe"
+  ],
+  "roadmap": [
+    "Port the input layer so the mod compiles for SHVDN Enhanced",
+    "Optional handling-aware tuning of tilt and speed limits per vehicle class",
+    "Saved battery state across game sessions",
+    "More charger prop models and a map of charging stations"
+  ],
+  "history": [
+    { "date": "2026-11-23", "event": "First in-game session of the current build; kit sizing, flight laws, parachute and alerts exercised" },
+    { "date": "2026-11-23", "event": "Final source and DLL of the project built (zero warnings, physics bench passing)" },
+    { "date": "2026-11-24", "event": "Further flight sessions logged, including parachute deployments and landings" },
+    { "date": "2026-11-25", "event": "Last logged session before publication" },
+    { "date": "2026-11-28", "event": "Cleaned up, translated to English and prepared as an open-source repository" }
+  ],
+  "human_contributions": [
+    "Chose the concept: any land vehicle becomes an eVTOL, sized from its handling mass and model dimensions",
+    "Decided the kit is unbreakable while the car keeps normal GTA damage ([World] KitIndestructible)",
+    "Decided the battery is unlimited by default ([Technology] UnlimitedBattery) with real endurance available by switching it off",
+    "Set PowerMultiplier = 3 as the default cheat for punchier flight with no added mass",
+    "Required easy flying: assisted law with braking-curve flare, 40 deg tilt and no vortex ring state, kept only in manual",
+    "Asked for maximum realism elsewhere: about 6 minutes of hover for a 1.5 t car without unlimited battery",
+    "Set the rule that the player cannot be killed by the mod's hazards (PlayerShield)"
+  ],
+  "source_matched": "SHA-256 of the project DLL equals the copy kept in the disabled-mods profile folder (E60656C3...2D52); the game scripts folder holds only the INI and log, not the DLL. The project root src/ is the single source (no older backup copy) and its build report shows the same hash.",
+  "excluded": [
+    "Compiled VoitureVolante.dll and tests\\AeroTests.exe (binaries; built from source)",
+    "Original INSTALL.ps1, ROLLBACK.ps1 and BUILD_AND_TEST.ps1 with hard-coded local paths (replaced by scripts/)",
+    "Game log (VoitureVolante.log) and the original BUILD_REPORT.txt (runtime evidence only)"
+  ]
+}

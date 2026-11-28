@@ -1,0 +1,34 @@
+Flying Car V 1.0.0 - install
+
+Any land vehicle becomes an eVTOL, sized from its real mass and dimensions
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/VoitureVolante.dll
+     scripts/VoitureVolante.ini
+  3. Start story mode.
+
+CONTROLS
+  Ctrl+Alt+V             Unfold the kit (at the wheel, stopped) or fold it back (on the ground)
+  Shift                  Climb; first press arms the rotors and takes off
+  Ctrl                   Descend
+  Accelerator / Brake    Forward / backward flight
+  A / D (steering)       Turn (bank in the manual law)
+  Ctrl+Alt+F             Switch between ASSISTED and MANUAL flight law
+  Ctrl+Alt+X             Fire the ballistic parachute (in flight)
+  Gamepad L3+R3          Unfold / fold the kit
+  Gamepad L3+RB (R1)     Switch flight law
+  Gamepad L3+A (Cross)   Parachute
+  Gamepad left stick up / down Climb (arms the rotors) / descend
+  Gamepad RT (R2) / LT (L2) Forward / backward
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-FLYING-CAR
